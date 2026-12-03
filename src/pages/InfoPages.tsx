@@ -22,6 +22,14 @@ import { SectionHeading } from '../components/SectionHeading';
 import { NavagrahaDiagram } from '../components/artwork/NavagrahaDiagram';
 
 /* -------------------------------------------------------------------------- */
+/* CONTACT DETAILS                                                            */
+/* -------------------------------------------------------------------------- */
+
+const CONTACT_EMAIL = 'jyotishsetu26@gmail.com';
+const CONTACT_PHONE = '+91 98642 56925';
+const CONTACT_PHONE_LINK = 'tel:+919864256925';
+
+/* -------------------------------------------------------------------------- */
 /* ABOUT PAGE                                                                 */
 /* -------------------------------------------------------------------------- */
 
@@ -109,7 +117,10 @@ export function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const handleChange = (field: keyof ContactFormInput, value: string) => {
+  const handleChange = (
+    field: keyof ContactFormInput,
+    value: string,
+  ) => {
     setForm((previous) => ({
       ...previous,
       [field]: value,
@@ -124,15 +135,40 @@ export function ContactPage() {
     }
   };
 
+  /* ------------------------------------------------------------------------ */
+  /* EMAIL CONTENT                                                            */
+  /* ------------------------------------------------------------------------ */
+
   const formattedBody = `Name: ${form.name.trim()}
 Email: ${form.email.trim()}
 Subject: ${form.subject.trim()}
 
 ${form.message.trim()}`;
 
-  const mailtoHref = `mailto:jyotishsetu26@gmail.com?subject=${encodeURIComponent(
-    form.subject.trim(),
-  )}&body=${encodeURIComponent(formattedBody)}`;
+  const encodedRecipient = encodeURIComponent(CONTACT_EMAIL);
+  const encodedSubject = encodeURIComponent(form.subject.trim());
+  const encodedBody = encodeURIComponent(formattedBody);
+
+  const mailtoHref =
+    `mailto:${CONTACT_EMAIL}` +
+    `?subject=${encodedSubject}` +
+    `&body=${encodedBody}`;
+
+  const gmailHref =
+    `https://mail.google.com/mail/?view=cm&fs=1` +
+    `&to=${encodedRecipient}` +
+    `&su=${encodedSubject}` +
+    `&body=${encodedBody}`;
+
+  const yahooHref =
+    `https://compose.mail.yahoo.com/` +
+    `?to=${encodedRecipient}` +
+    `&subject=${encodedSubject}` +
+    `&body=${encodedBody}`;
+
+  /* ------------------------------------------------------------------------ */
+  /* FORM SUBMISSION                                                          */
+  /* ------------------------------------------------------------------------ */
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -162,6 +198,7 @@ ${form.message.trim()}`;
     setSubmitted(false);
     setCopied(false);
     setErrors({});
+
     setForm({
       name: '',
       email: '',
@@ -172,7 +209,9 @@ ${form.message.trim()}`;
 
   return (
     <div className="min-h-screen bg-[#F8F0E3]">
-      {/* Page heading */}
+
+      {/* PAGE HEADING */}
+
       <section className="relative overflow-hidden bg-[#351016] text-[#F8F0E3] border-b border-[#D8AD59]/30 py-14 sm:py-20">
         <div className="absolute inset-0 pointer-events-none opacity-10">
           <div className="absolute -top-24 -right-16 w-80 h-80 rounded-full border border-[#D8AD59]" />
@@ -191,11 +230,13 @@ ${form.message.trim()}`;
         </div>
       </section>
 
-      {/* Contact content */}
+      {/* CONTACT CONTENT */}
+
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
 
-          {/* Inquiry form */}
+          {/* CONTACT FORM */}
+
           <div className="lg:col-span-7">
             <div className="bg-[#FDF9F2] rounded-2xl border border-[#D8AD59]/40 shadow-sm overflow-hidden">
 
@@ -215,6 +256,9 @@ ${form.message.trim()}`;
               </div>
 
               <div className="p-6 sm:p-8">
+
+                {/* PRIVACY NOTICE */}
+
                 <div
                   role="note"
                   className="mb-7 p-4 rounded-lg bg-[#EFE3CE]/70 border border-[#D8AD59]/45 flex items-start gap-3"
@@ -230,7 +274,11 @@ ${form.message.trim()}`;
                 </div>
 
                 {submitted ? (
+
+                  /* INQUIRY PREVIEW */
+
                   <div className="py-3 space-y-5">
+
                     <div className="w-14 h-14 rounded-full bg-[#2B5A3C]/10 border border-[#2B5A3C]/30 text-[#2B5A3C] flex items-center justify-center">
                       <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
                     </div>
@@ -245,6 +293,8 @@ ${form.message.trim()}`;
                       </p>
                     </div>
 
+                    {/* MESSAGE PREVIEW */}
+
                     <div className="p-4 rounded-lg bg-[#F8F0E3] border border-[#D8AD59]/40">
                       <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#95652C]">
                         Your inquiry
@@ -255,20 +305,61 @@ ${form.message.trim()}`;
                       </pre>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                    {/* EMAIL OPTIONS */}
+
+                    <div className="space-y-3">
+
+                      <p className="text-sm font-semibold text-[#351016]">
+                        Choose your email service
+                      </p>
+
+                      {/* GMAIL */}
+
                       <a
-                        href={mailtoHref}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-gradient-to-r from-[#D8AD59] to-[#E99A32] text-[#2B0A10] text-sm font-semibold hover:brightness-105 transition-all"
+                        href={gmailHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-[#D8AD59] text-[#2B0A10] text-sm font-semibold hover:brightness-105 transition-all"
                       >
                         <Mail className="w-4 h-4" aria-hidden="true" />
-                        {ui.openEmailBtn}
+                        Open Gmail
                         <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                       </a>
+
+                      {/* YAHOO MAIL */}
+
+                      <a
+                        href={yahooHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-[#6001D2] text-white text-sm font-semibold hover:brightness-110 transition-all"
+                      >
+                        <Mail className="w-4 h-4" aria-hidden="true" />
+                        Open Yahoo Mail
+                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                      </a>
+
+                      {/* DEFAULT EMAIL APP */}
+
+                      <a
+                        href={mailtoHref}
+                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-[#351016] text-[#F8F0E3] text-sm font-semibold hover:bg-[#4A1820] transition-all"
+                      >
+                        <Mail className="w-4 h-4" aria-hidden="true" />
+                        Open Default Email App
+                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                      </a>
+
+                    </div>
+
+                    {/* COPY AND RESET */}
+
+                    <div className="flex flex-col sm:flex-row gap-3">
 
                       <button
                         type="button"
                         onClick={handleCopy}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#D8AD59] bg-white text-[#351016] text-sm font-medium hover:bg-[#EFE3CE] transition-colors"
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#D8AD59] bg-white text-[#351016] text-sm font-medium hover:bg-[#EFE3CE] transition-colors"
                       >
                         {copied ? (
                           <Check className="w-4 h-4 text-[#2B5A3C]" aria-hidden="true" />
@@ -282,22 +373,31 @@ ${form.message.trim()}`;
                       <button
                         type="button"
                         onClick={resetForm}
-                        className="inline-flex items-center justify-center px-5 py-3 rounded-lg bg-[#351016] text-[#F8F0E3] text-sm font-medium hover:bg-[#4A1820] transition-colors"
+                        className="flex-1 inline-flex items-center justify-center px-5 py-3 rounded-lg bg-[#EFE3CE] text-[#351016] text-sm font-medium hover:bg-[#E6D5B9] transition-colors"
                       >
                         {contact.sendAnotherBtn}
                       </button>
+
                     </div>
 
                     <p className="text-xs text-[#725044] leading-relaxed">
-                      Your message has not been sent or stored. Select the email
-                      button to open your email application and send it.
+                      Your message has not been sent or stored.
+                      Select your preferred email service, review the draft,
+                      and press Send in your email account.
                     </p>
+
                   </div>
+
                 ) : (
+
+                  /* CONTACT FORM FIELDS */
+
                   <form onSubmit={handleSubmit} noValidate className="space-y-5">
 
-                    {/* Name and email */}
+                    {/* NAME AND EMAIL */}
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
                       <div>
                         <label
                           htmlFor="contact-name"
@@ -355,9 +455,11 @@ ${form.message.trim()}`;
                           </p>
                         )}
                       </div>
+
                     </div>
 
-                    {/* Subject */}
+                    {/* SUBJECT */}
+
                     <div>
                       <label
                         htmlFor="contact-subject"
@@ -386,7 +488,8 @@ ${form.message.trim()}`;
                       )}
                     </div>
 
-                    {/* Message */}
+                    {/* MESSAGE */}
+
                     <div>
                       <label
                         htmlFor="contact-message"
@@ -415,7 +518,8 @@ ${form.message.trim()}`;
                       )}
                     </div>
 
-                    {/* Submit */}
+                    {/* SUBMIT */}
+
                     <button
                       type="submit"
                       className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-[#351016] text-[#F8F0E3] text-sm font-semibold hover:bg-[#4A1820] transition-colors"
@@ -428,20 +532,26 @@ ${form.message.trim()}`;
                       Your details stay in your browser while preparing this inquiry.
                       Nothing is sent automatically.
                     </p>
+
                   </form>
                 )}
+
               </div>
             </div>
           </div>
 
-          {/* Contact information */}
+          {/* CONTACT INFORMATION */}
+
           <aside className="lg:col-span-5 space-y-5">
 
-            {/* Main contact card */}
+            {/* MAIN CONTACT CARD */}
+
             <div className="relative overflow-hidden p-6 sm:p-8 rounded-2xl bg-[#351016] text-[#F8F0E3] border border-[#D8AD59]/35 shadow-md">
+
               <div className="absolute -right-16 -top-16 w-48 h-48 rounded-full border border-[#D8AD59]/20 pointer-events-none" />
 
               <div className="relative">
+
                 <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[#D8AD59]">
                   Get in touch
                 </p>
@@ -456,8 +566,10 @@ ${form.message.trim()}`;
 
                 <div className="mt-8 pt-6 border-t border-[#D8AD59]/25 space-y-6">
 
-                  {/* Email */}
+                  {/* EMAIL */}
+
                   <div className="flex items-start gap-4">
+
                     <div className="w-10 h-10 shrink-0 rounded-lg bg-[#D8AD59]/15 flex items-center justify-center">
                       <Mail
                         className="w-5 h-5 text-[#EBD08D]"
@@ -466,21 +578,25 @@ ${form.message.trim()}`;
                     </div>
 
                     <div className="min-w-0">
+
                       <p className="text-xs text-[#D8AD59] font-medium">
                         {contact.emailSupportLabel}
                       </p>
 
                       <a
-                        href="mailto:jyotishsetu26@gmail.com"
+                        href={`mailto:${CONTACT_EMAIL}`}
                         className="inline-block mt-1 text-sm sm:text-base text-[#F8F0E3] hover:text-[#EBD08D] transition-colors break-all"
                       >
-                        jyotishsetu26@gmail.com
+                        {CONTACT_EMAIL}
                       </a>
+
                     </div>
                   </div>
 
-                  {/* Phone */}
+                  {/* PHONE */}
+
                   <div className="flex items-start gap-4">
+
                     <div className="w-10 h-10 shrink-0 rounded-lg bg-[#D8AD59]/15 flex items-center justify-center">
                       <Phone
                         className="w-5 h-5 text-[#EBD08D]"
@@ -489,21 +605,25 @@ ${form.message.trim()}`;
                     </div>
 
                     <div>
+
                       <p className="text-xs text-[#D8AD59] font-medium">
                         Phone
                       </p>
 
                       <a
-                        href="tel:+919864256925"
+                        href={CONTACT_PHONE_LINK}
                         className="inline-block mt-1 text-sm sm:text-base text-[#F8F0E3] hover:text-[#EBD08D] transition-colors"
                       >
-                        +91 98642 56925
+                        {CONTACT_PHONE}
                       </a>
+
                     </div>
                   </div>
 
-                  {/* Office hours */}
+                  {/* OFFICE HOURS */}
+
                   <div className="flex items-start gap-4">
+
                     <div className="w-10 h-10 shrink-0 rounded-lg bg-[#D8AD59]/15 flex items-center justify-center">
                       <Clock
                         className="w-5 h-5 text-[#EBD08D]"
@@ -512,6 +632,7 @@ ${form.message.trim()}`;
                     </div>
 
                     <div>
+
                       <p className="text-xs text-[#D8AD59] font-medium">
                         {contact.hoursLabel}
                       </p>
@@ -519,20 +640,26 @@ ${form.message.trim()}`;
                       <p className="mt-1 text-sm sm:text-base text-[#F8F0E3]">
                         {contact.hoursValue}
                       </p>
+
                     </div>
                   </div>
+
                 </div>
               </div>
             </div>
 
-            {/* Direct email card */}
+            {/* DIRECT EMAIL CARD */}
+
             <div className="p-6 rounded-2xl bg-[#FDF9F2] border border-[#D8AD59]/40">
+
               <div className="flex items-center gap-3">
+
                 <div className="w-10 h-10 rounded-lg bg-[#EFE3CE] flex items-center justify-center">
                   <Mail className="w-5 h-5 text-[#8C5320]" aria-hidden="true" />
                 </div>
 
                 <div>
+
                   <h3 className="font-display text-lg font-semibold text-[#351016]">
                     Prefer email?
                   </h3>
@@ -540,17 +667,20 @@ ${form.message.trim()}`;
                   <p className="text-xs text-[#725044]">
                     Write to our editorial desk directly.
                   </p>
+
                 </div>
               </div>
 
               <a
-                href="mailto:jyotishsetu26@gmail.com"
+                href={`mailto:${CONTACT_EMAIL}`}
                 className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#7A3B24] hover:text-[#351016] transition-colors"
               >
                 Send an email
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </a>
+
             </div>
+
           </aside>
         </div>
       </section>
@@ -572,8 +702,10 @@ export function LegalPolicyPage({ kind }: LegalPageProps) {
 
   return (
     <div className="min-h-screen bg-[#F8F0E3]">
+
       <section className="bg-[#351016] text-[#F8F0E3] border-b border-[#D8AD59]/30 py-14 sm:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
           <p className="text-xs font-medium tracking-[0.14em] text-[#EBD08D] uppercase">
             {doc.kicker}
           </p>
@@ -585,13 +717,18 @@ export function LegalPolicyPage({ kind }: LegalPageProps) {
           <p className="mt-3 text-xs text-[#EBD08D]/85">
             {doc.updated}
           </p>
+
         </div>
       </section>
 
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+
         <div className="p-6 sm:p-10 rounded-2xl bg-[#FDF9F2] border border-[#D8AD59]/35 shadow-sm space-y-8">
+
           {doc.sections.map((section) => (
+
             <div key={section.heading}>
+
               <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#351016]">
                 {section.heading}
               </h2>
@@ -599,8 +736,11 @@ export function LegalPolicyPage({ kind }: LegalPageProps) {
               <p className="mt-3 text-[15px] text-[#542D24] leading-[1.85]">
                 {section.body}
               </p>
+
             </div>
+
           ))}
+
         </div>
       </section>
     </div>
