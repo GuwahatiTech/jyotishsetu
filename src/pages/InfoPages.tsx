@@ -102,7 +102,7 @@ export function ContactPage() {
   };
 
   const formattedBody = `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\nSubject: ${form.subject.trim()}\n\n${form.message.trim()}`;
-  const mailtoHref = `mailto:namaste@jyotishsetu.in?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:jyotishsetu26@gmail.com?subject=${encodeURIComponent(
     form.subject.trim(),
   )}&body=${encodeURIComponent(formattedBody)}`;
 
@@ -294,7 +294,7 @@ export function ContactPage() {
                   <Mail className="w-4 h-4 text-[#D8AD59] mt-1 shrink-0" aria-hidden="true" />
                   <div>
                     <p className="text-xs text-[#D8AD59]">{contact.emailSupportLabel}</p>
-                    <p className="mt-0.5 text-[#F8F0E3]">namaste@jyotishsetu.in</p>
+                    <p className="mt-0.5 text-[#F8F0E3]">jyotishsetu26@gmail.com</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
