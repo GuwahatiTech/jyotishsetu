@@ -928,7 +928,7 @@ export const en: TranslationDictionary = {
         'Frontend-only privacy: JyotishSetu does not transmit or store form data on any server. Clicking the button below validates your message locally and prepares an email draft for your email app or clipboard.',
       successTitle: 'Your Inquiry Draft Is Ready',
       successBody:
-        'No data has been transmitted. Review your formatted message below, then click "Open in Email App" to send it directly to namaste@jyotishsetu.in or copy the text to your clipboard.',
+        'No data has been transmitted. Review your formatted message below, then click "Open in Email App" to send it directly to jyotishsetu26@gmail.com or copy the text to your clipboard.',
       sendAnotherBtn: 'Draft Another Message',
       officeTitle: 'JyotishSetu Editorial Desk',
       officeBody:
