@@ -1,5 +1,6 @@
+
 import React, { useState } from 'react';
-import { Info, Mail, Clock, Copy, Check, CheckCircle2 } from 'lucide-react';
+import { Info, Mail, Phone, Clock, Copy, Check, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { CALC_UI } from '../i18n/vedicLabels';
 import { validateContactForm, type ContactFormInput, type ValidationErrorKey } from '../utils/validation';
@@ -36,6 +37,7 @@ export function AboutPage() {
               <h2 className="font-display text-2xl font-semibold text-[#351016]">
                 {about.pillarsTitle}
               </h2>
+
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-5">
                 {about.pillars.map((pillar) => (
                   <div
@@ -45,7 +47,9 @@ export function AboutPage() {
                     <h3 className="font-display text-base font-semibold text-[#351016]">
                       {pillar.title}
                     </h3>
-                    <p className="mt-2 text-sm text-[#542D24] leading-relaxed">{pillar.body}</p>
+                    <p className="mt-2 text-sm text-[#542D24] leading-relaxed">
+                      {pillar.body}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -74,12 +78,17 @@ export function ContactPage() {
     subject: '',
     message: '',
   });
-  const [errors, setErrors] = useState<Partial<Record<keyof ContactFormInput, ValidationErrorKey>>>({});
+
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof ContactFormInput, ValidationErrorKey>>
+  >({});
+
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const handleChange = (field: keyof ContactFormInput, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
+
     if (errors[field]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -91,17 +100,25 @@ export function ContactPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
     const result = validateContactForm(form);
+
     if (!result.valid) {
       setErrors(result.errors);
       return;
     }
+
     setErrors({});
     setCopied(false);
     setSubmitted(true);
   };
 
-  const formattedBody = `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\nSubject: ${form.subject.trim()}\n\n${form.message.trim()}`;
+  const formattedBody = `Name: ${form.name.trim()}
+Email: ${form.email.trim()}
+Subject: ${form.subject.trim()}
+
+${form.message.trim()}`;
+
   const mailtoHref = `mailto:jyotishsetu26@gmail.com?subject=${encodeURIComponent(
     form.subject.trim(),
   )}&body=${encodeURIComponent(formattedBody)}`;
@@ -138,23 +155,31 @@ export function ContactPage() {
                 role="note"
                 className="mb-6 p-3.5 rounded-md bg-[#EFE3CE]/80 border border-[#D8AD59]/50 flex items-start gap-2.5 text-xs sm:text-sm text-[#542D24]"
               >
-                <Info className="w-4 h-4 text-[#8C5320] shrink-0 mt-0.5" aria-hidden="true" />
+                <Info
+                  className="w-4 h-4 text-[#8C5320] shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
                 <p className="leading-relaxed">{contact.previewNotice}</p>
               </div>
+
               {submitted ? (
                 <div className="py-4 space-y-4">
                   <div className="w-11 h-11 rounded-full bg-[#2B5A3C]/12 border border-[#2B5A3C]/40 text-[#2B5A3C] flex items-center justify-center">
                     <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                   </div>
+
                   <h2 className="font-display text-2xl font-semibold text-[#351016]">
                     {contact.successTitle}
                   </h2>
+
                   <p className="text-sm sm:text-[15px] text-[#542D24] leading-relaxed">
                     {contact.successBody}
                   </p>
+
                   <pre className="p-4 rounded-md bg-[#F8F0E3] border border-[#D8AD59]/40 text-xs text-[#351016] whitespace-pre-wrap font-sans leading-relaxed">
                     {formattedBody}
                   </pre>
+
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <a
                       href={mailtoHref}
@@ -163,6 +188,7 @@ export function ContactPage() {
                       <Mail className="w-4 h-4" aria-hidden="true" />
                       <span>{ui.openEmailBtn}</span>
                     </a>
+
                     <button
                       type="button"
                       onClick={handleCopy}
@@ -175,11 +201,17 @@ export function ContactPage() {
                       )}
                       <span>{copied ? ui.copiedBtn : ui.copyInquiryBtn}</span>
                     </button>
+
                     <button
                       type="button"
                       onClick={() => {
                         setSubmitted(false);
-                        setForm({ name: '', email: '', subject: '', message: '' });
+                        setForm({
+                          name: '',
+                          email: '',
+                          subject: '',
+                          message: '',
+                        });
                       }}
                       className="inline-flex items-center px-4 py-2.5 rounded-md bg-[#351016] text-[#F8F0E3] text-sm font-medium hover:bg-[#4A1820] transition-colors cursor-pointer"
                     >
@@ -191,9 +223,13 @@ export function ContactPage() {
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                      <label htmlFor="contact-name" className="block text-xs font-semibold text-[#351016] mb-1.5">
+                      <label
+                        htmlFor="contact-name"
+                        className="block text-xs font-semibold text-[#351016] mb-1.5"
+                      >
                         {contact.nameLabel}
                       </label>
+
                       <input
                         id="contact-name"
                         type="text"
@@ -202,6 +238,7 @@ export function ContactPage() {
                         placeholder={contact.namePlaceholder}
                         className="w-full h-11 px-3.5 rounded-md bg-white border border-[#D8AD59]/50 text-sm text-[#351016]"
                       />
+
                       {errors.name && (
                         <p role="alert" className="mt-1.5 text-xs text-[#8E1C28]">
                           {t.validation[errors.name]}
@@ -210,9 +247,13 @@ export function ContactPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="contact-email" className="block text-xs font-semibold text-[#351016] mb-1.5">
+                      <label
+                        htmlFor="contact-email"
+                        className="block text-xs font-semibold text-[#351016] mb-1.5"
+                      >
                         {contact.emailLabel}
                       </label>
+
                       <input
                         id="contact-email"
                         type="email"
@@ -221,6 +262,7 @@ export function ContactPage() {
                         placeholder={contact.emailPlaceholder}
                         className="w-full h-11 px-3.5 rounded-md bg-white border border-[#D8AD59]/50 text-sm text-[#351016]"
                       />
+
                       {errors.email && (
                         <p role="alert" className="mt-1.5 text-xs text-[#8E1C28]">
                           {t.validation[errors.email]}
@@ -230,9 +272,13 @@ export function ContactPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="contact-subject" className="block text-xs font-semibold text-[#351016] mb-1.5">
+                    <label
+                      htmlFor="contact-subject"
+                      className="block text-xs font-semibold text-[#351016] mb-1.5"
+                    >
                       {contact.subjectLabel}
                     </label>
+
                     <input
                       id="contact-subject"
                       type="text"
@@ -241,6 +287,7 @@ export function ContactPage() {
                       placeholder={contact.subjectPlaceholder}
                       className="w-full h-11 px-3.5 rounded-md bg-white border border-[#D8AD59]/50 text-sm text-[#351016]"
                     />
+
                     {errors.subject && (
                       <p role="alert" className="mt-1.5 text-xs text-[#8E1C28]">
                         {t.validation[errors.subject]}
@@ -249,9 +296,13 @@ export function ContactPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="contact-message" className="block text-xs font-semibold text-[#351016] mb-1.5">
+                    <label
+                      htmlFor="contact-message"
+                      className="block text-xs font-semibold text-[#351016] mb-1.5"
+                    >
                       {contact.messageLabel}
                     </label>
+
                     <textarea
                       id="contact-message"
                       rows={5}
@@ -260,6 +311,7 @@ export function ContactPage() {
                       placeholder={contact.messagePlaceholder}
                       className="w-full p-3.5 rounded-md bg-white border border-[#D8AD59]/50 text-sm text-[#351016]"
                     />
+
                     {errors.message && (
                       <p role="alert" className="mt-1.5 text-xs text-[#8E1C28]">
                         {t.validation[errors.message]}
@@ -284,6 +336,7 @@ export function ContactPage() {
                 <h2 className="font-display text-2xl font-semibold text-[#EBD08D]">
                   {contact.officeTitle}
                 </h2>
+
                 <p className="mt-2 text-sm text-[#F8F0E3]/82 leading-relaxed">
                   {contact.officeBody}
                 </p>
@@ -291,17 +344,51 @@ export function ContactPage() {
 
               <div className="pt-5 border-t border-[#D8AD59]/20 space-y-4 text-sm">
                 <div className="flex items-start gap-3">
-                  <Mail className="w-4 h-4 text-[#D8AD59] mt-1 shrink-0" aria-hidden="true" />
+                  <Mail
+                    className="w-4 h-4 text-[#D8AD59] mt-1 shrink-0"
+                    aria-hidden="true"
+                  />
                   <div>
-                    <p className="text-xs text-[#D8AD59]">{contact.emailSupportLabel}</p>
-                    <p className="mt-0.5 text-[#F8F0E3]">jyotishsetu26@gmail.com</p>
+                    <p className="text-xs text-[#D8AD59]">
+                      {contact.emailSupportLabel}
+                    </p>
+                    <a
+                      href="mailto:jyotishsetu26@gmail.com"
+                      className="mt-0.5 text-[#F8F0E3] hover:text-[#EBD08D] transition-colors"
+                    >
+                      jyotishsetu26@gmail.com
+                    </a>
                   </div>
                 </div>
+
                 <div className="flex items-start gap-3">
-                  <Clock className="w-4 h-4 text-[#D8AD59] mt-1 shrink-0" aria-hidden="true" />
+                  <Phone
+                    className="w-4 h-4 text-[#D8AD59] mt-1 shrink-0"
+                    aria-hidden="true"
+                  />
                   <div>
-                    <p className="text-xs text-[#D8AD59]">{contact.hoursLabel}</p>
-                    <p className="mt-0.5 text-[#F8F0E3]">{contact.hoursValue}</p>
+                    <p className="text-xs text-[#D8AD59]">Phone</p>
+                    <a
+                      href="tel:+919864256925"
+                      className="mt-0.5 text-[#F8F0E3] hover:text-[#EBD08D] transition-colors"
+                    >
+                      +91 98642 56925
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Clock
+                    className="w-4 h-4 text-[#D8AD59] mt-1 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="text-xs text-[#D8AD59]">
+                      {contact.hoursLabel}
+                    </p>
+                    <p className="mt-0.5 text-[#F8F0E3]">
+                      {contact.hoursValue}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -325,10 +412,14 @@ export function LegalPolicyPage({ kind }: LegalPageProps) {
     <div className="bg-[#F8F0E3]">
       <section className="bg-[#351016] text-[#F8F0E3] border-b border-[#D8AD59]/30 py-12 sm:py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-medium tracking-[0.14em] text-[#EBD08D]">{doc.kicker}</p>
+          <p className="text-xs font-medium tracking-[0.14em] text-[#EBD08D]">
+            {doc.kicker}
+          </p>
+
           <h1 className="mt-3 font-display text-3xl sm:text-4xl font-semibold text-[#F8F0E3]">
             {doc.title}
           </h1>
+
           <p className="mt-3 text-xs text-[#EBD08D]/85">{doc.updated}</p>
         </div>
       </section>
@@ -340,7 +431,10 @@ export function LegalPolicyPage({ kind }: LegalPageProps) {
               <h2 className="font-display text-xl font-semibold text-[#351016]">
                 {section.heading}
               </h2>
-              <p className="mt-2.5 text-[15px] text-[#542D24] leading-[1.8]">{section.body}</p>
+
+              <p className="mt-2.5 text-[15px] text-[#542D24] leading-[1.8]">
+                {section.body}
+              </p>
             </div>
           ))}
         </div>
