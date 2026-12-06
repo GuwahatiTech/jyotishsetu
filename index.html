@@ -1,0 +1,89 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JyotishSetu – Ancient Vedic Wisdom & Personalized Astrology</title>
+    <meta
+      name="description"
+      content="Explore the ancient wisdom of Indian Vedic astrology with JyotishSetu. Access Free Kundli, Daily Horoscope, Hindu Panchang, Kundli Matching, and Numerology in English, Hindi, and Assamese."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="JyotishSetu" />
+    <meta property="og:title" content="JyotishSetu – Ancient Vedic Wisdom & Personalized Astrology" />
+    <meta
+      property="og:description"
+      content="Explore the ancient wisdom of Indian Vedic astrology through personalized Kundli, daily horoscope, Hindu Panchang, and sacred cosmic guidance."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JyotishSetu – Ancient Vedic Wisdom & Personalized Astrology" />
+    <meta
+      name="twitter:description"
+      content="Ancient Vedic Wisdom. Personalized Astrological Insights. Free Kundli, Horoscope, Panchang, and Numerology in English, Hindi, and Assamese."
+    />
+    <meta name="theme-color" content="#351016" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "JyotishSetu",
+        "alternateName": ["ज्योतिषसेतु", "জ্যোতিষসেতু"],
+        "description": "Ancient Vedic Wisdom. Personalized Astrological Insights. Traditional Indian Vedic astrology platform offering Kundli, Daily Horoscope, Hindu Panchang, Kundli Matching, and Numerology.",
+        "inLanguage": ["en", "hi", "as"]
+      }
+    </script>
+
+    <script>
+      // Restore the original route after the GitHub Pages 404.html SPA fallback.
+      // %BASE_URL% is replaced by Vite ('/jyotishsetu/' for GitHub Pages, '/' for a future custom domain).
+      (function () {
+        var search = window.location.search;
+        if (!search || search.indexOf('p=') === -1) return;
+
+        try {
+          var params = new URLSearchParams(search);
+          var rawPath = params.get('p');
+          if (!rawPath) return;
+
+          var baseUrl = '%BASE_URL%';
+          var base = baseUrl.replace(/\/+$/, '');
+          var cleanPath = rawPath.charAt(0) === '/' ? rawPath : '/' + rawPath;
+
+          if (base && (cleanPath === base || cleanPath.indexOf(base + '/') === 0)) {
+            cleanPath = cleanPath.slice(base.length) || '/';
+          }
+
+          var targetPath = base
+            ? cleanPath === '/'
+              ? base + '/'
+              : base + cleanPath
+            : cleanPath;
+          var rawQuery = params.get('q');
+          var queryPart = rawQuery ? '?' + rawQuery : '';
+
+          window.history.replaceState(
+            null,
+            '',
+            targetPath + queryPart + (window.location.hash || '')
+          );
+        } catch (e) {
+          // Ignore malformed redirect queries.
+        }
+      })();
+    </script>
+  </head>
+
+  <body class="bg-[#F8F0E3] text-[#3A1B16] antialiased selection:bg-[#D8AD59]/30 selection:text-[#351016]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
