@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Printer, Sparkles, Compass, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -20,7 +20,12 @@ import {
 } from '../i18n/vedicLabels';
 import { BIRTHPLACE_UI } from '../utils/birthplace';
 import { formatShortDate, localizeDigits } from '../utils/panchang';
-import { computeKundli, formatDMS } from '../utils/vedicAstrology';
+import {
+  computeKundli,
+  computeAntardashasForMahadasha,
+  formatDMS,
+} from '../utils/vedicAstrology';
+import type { PlanetPosition } from '../utils/vedicAstrology';
 
 export function KundliPage() {
   const { language, t } = useLanguage();
@@ -29,21 +34,39 @@ export function KundliPage() {
   const spec = t.comingSoonPages.kundli;
 
   const [formState, setFormState] = useState<BirthFormState>(() =>
-    createDefaultBirthFormState({ name: '', dateStr: '1996-05-15', timeStr: '08:30', cityId: 'guwahati' }),
-  );
-  const [submittedState, setSubmittedState] = useState<BirthFormState | null>(formState);
+  createDefaultBirthFormState({ name: '', dateStr: '', timeStr: '', cityId: 'guwahati' }),
+);
+ const [submittedState, setSubmittedState] = useState<BirthFormState | null>(null);
+ const [showBirthplaceGuard, setShowBirthplaceGuard] = useState(false);
   const [chartStyle, setChartStyle] = useState<ChartStyle>('north');
   const [chartType, setChartType] = useState<ChartType>('lagna');
-
+const [selectedMahadashaIdx, setSelectedMahadashaIdx] = useState<number | null>(null);
+  
   const handleFormChange = (next: BirthFormState) => {
+
+    const reconciled = reconcileSubmittedFormOnChange(
+      formState,
+      next,
+      submittedState,
+    );
+
+    if (submittedState !== null && reconciled === null) {
+      setShowBirthplaceGuard(true);
+    }
+
     setFormState(next);
-    setSubmittedState((prev) => reconcileSubmittedFormOnChange(formState, next, prev));
+    setSubmittedState(reconciled);
   };
 
   const handleFormSubmit = () => {
     const payload = buildValidatedCalculationPayload(formState, language);
     setSubmittedState(payload ? formState : null);
+
+    if (payload) {
+      setShowBirthplaceGuard(false);
+    }
   };
+
 
   const draftValidation = useMemo(
     () => validateBirthFormState(formState, language),
@@ -59,7 +82,28 @@ export function KundliPage() {
     () => (calcPayload ? computeKundli(calcPayload.input) : null),
     [calcPayload],
   );
+useEffect(() => {
+  setSelectedMahadashaIdx(null);
+}, [kundli]);
+const activeMahadashaIdx = kundli
+  ? kundli.mahadashas.findIndex((d) => d.isCurrent)
+  : -1;
 
+const effectiveMahadashaIdx =
+  selectedMahadashaIdx ?? activeMahadashaIdx;
+
+const selectedMahadasha =
+  kundli && effectiveMahadashaIdx >= 0
+    ? kundli.mahadashas[effectiveMahadashaIdx]
+    : null;
+
+const selectedAntardashas =
+  kundli && effectiveMahadashaIdx >= 0
+    ? computeAntardashasForMahadasha(
+        kundli.mahadashas,
+        effectiveMahadashaIdx,
+      )
+    : [];
   const activeLagnaIdx = kundli
     ? chartType === 'navamsha'
       ? kundli.navamshaLagnaIndex
@@ -67,7 +111,19 @@ export function KundliPage() {
         ? kundli.moonRashiIndex
         : kundli.ascendantRashiIndex
     : 0;
+const getPlanetHouse = (p: PlanetPosition) => {
+  const planetSign =
+    chartType === 'navamsha' ? p.navamshaRashiIndex : p.rashiIndex;
 
+  const referenceSign =
+    chartType === 'navamsha'
+      ? kundli?.navamshaLagnaIndex ?? 0
+      : chartType === 'chandra'
+        ? kundli?.moonRashiIndex ?? 0
+        : kundli?.ascendantRashiIndex ?? 0;
+
+  return ((planetSign - referenceSign + 12) % 12) + 1;
+};
   const chartTitle =
     chartType === 'navamsha'
       ? ui.navamshaTab
@@ -116,10 +172,12 @@ export function KundliPage() {
           {/* Chart & Summary Cards */}
           <div className="lg:col-span-8 space-y-6" data-testid="kundli-results">
             {!calcPayload || !kundli ? (
-              <BirthplaceResultGuard
-                entries={[{ selection: formState.birthplace, validation: draftValidation }]}
-              />
-            ) : (
+  !draftValidation.valid || showBirthplaceGuard ? (
+    <BirthplaceResultGuard
+      entries={[{ selection: formState.birthplace, validation: draftValidation }]}
+    />
+  ) : null
+) : (
               <>
             {/* Key Natal Summary Strip */}
             <div className="p-6 rounded-lg bg-[#351016] text-[#F8F0E3] border border-[#D8AD59]/40">
@@ -293,16 +351,23 @@ export function KundliPage() {
                       {PLANET_NAMES[language][p.id]}
                     </td>
                     <td className="py-3 px-4 text-[#542D24] whitespace-nowrap">
-                      {RASHI_NAMES[language][p.rashiIndex]}
+                      {RASHI_NAMES[language][chartType === 'navamsha' ? p.navamshaRashiIndex : p.rashiIndex]}
                     </td>
                     <td className="py-3 px-4 font-mono tabular-nums text-[#542D24] whitespace-nowrap">
-                      {localizeDigits(formatDMS(p.degreeInSign), language)}
+                      {localizeDigits(
+  formatDMS(
+    chartType === 'navamsha'
+      ? (p.degreeInSign * 9) % 30
+      : p.degreeInSign
+  ),
+  language
+)}
                     </td>
                     <td className="py-3 px-4 text-[#542D24] whitespace-nowrap">
                       {NAKSHATRA_NAMES[language][p.nakshatraIndex]} ({localizeDigits(p.pada, language)})
                     </td>
                     <td className="py-3 px-4 font-mono tabular-nums text-[#351016] font-medium">
-                      {localizeDigits(p.house, language)}
+                      {localizeDigits(getPlanetHouse(p), language)}
                     </td>
                     <td className="py-3 px-4 text-xs text-[#542D24]">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -335,30 +400,39 @@ export function KundliPage() {
               <h2 className="font-display text-lg font-semibold">{ui.dashaTitle}</h2>
             </div>
             <div className="divide-y divide-[#D8AD59]/20">
-              {kundli.mahadashas.map((d) => (
-                <div
-                  key={`${d.lord}-${d.startDate.toISOString()}`}
-                  className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-sm ${
-                    d.isCurrent ? 'bg-[#F5E4CA]/85' : ''
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-[#351016]">
-                      {PLANET_NAMES[language][d.lord]}
-                    </span>
-                    {d.isCurrent && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-[#351016] text-[#EBD08D]">
-                        <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                        <span>{ui.currentTag}</span>
-                      </span>
-                    )}
-                  </div>
-                  <span className="font-mono tabular-nums text-xs text-[#542D24]">
-                    {formatShortDate(d.startDate, language, calcPayload.input.utcOffsetMinutes)} –{' '}
-                    {formatShortDate(d.endDate, language, calcPayload.input.utcOffsetMinutes)}
-                  </span>
-                </div>
-              ))}
+              
+{kundli.mahadashas.map((d, index) => (
+  <button
+    type="button"
+    key={`${d.lord}-${d.startDate.toISOString()}`}
+    onClick={() => setSelectedMahadashaIdx(index)}
+    aria-pressed={effectiveMahadashaIdx === index}
+    className={`w-full text-left px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-sm transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8B5E24] ${
+      effectiveMahadashaIdx === index
+        ? 'bg-[#F5E4CA] ring-1 ring-inset ring-[#A66B28]'
+        : d.isCurrent
+          ? 'bg-[#F5E4CA]/60'
+          : 'hover:bg-[#F5E4CA]/40'
+    }`}
+  >
+    <div className="flex items-center gap-2">
+      <span className="font-semibold text-[#351016]">
+        {PLANET_NAMES[language][d.lord]}
+      </span>
+      {d.isCurrent && (
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-[#351016] text-[#EBD08D]">
+          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+          <span>{ui.currentTag}</span>
+        </span>
+      )}
+    </div>
+    <span className="font-mono tabular-nums text-xs text-[#542D24]">
+      {formatShortDate(d.startDate, language, calcPayload.input.utcOffsetMinutes)} –{' '}
+      {formatShortDate(d.endDate, language, calcPayload.input.utcOffsetMinutes)}
+    </span>
+  </button>
+))}
+
             </div>
           </div>
 
@@ -366,13 +440,13 @@ export function KundliPage() {
             <div className="px-6 py-4 bg-[#351016] text-[#F8F0E3] border-b border-[#D8AD59]/30">
               <h2 className="font-display text-lg font-semibold">
                 {ui.antardashaTitle}
-                {kundli.currentMahadasha
-                  ? ` (${PLANET_NAMES[language][kundli.currentMahadasha.lord]})`
-                  : ''}
+{selectedMahadasha
+  ? ` (${PLANET_NAMES[language][selectedMahadasha.lord]})`
+  : ''}
               </h2>
             </div>
             <div className="divide-y divide-[#D8AD59]/20">
-              {kundli.currentAntardashas.map((ad) => (
+              {selectedAntardashas.map((ad) => (
                 <div
                   key={`${ad.lord}-${ad.startDate.toISOString()}`}
                   className={`px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm ${

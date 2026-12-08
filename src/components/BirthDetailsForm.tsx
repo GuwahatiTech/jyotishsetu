@@ -164,15 +164,28 @@ export function reconcileSubmittedFormOnChange(
   nextForm: BirthFormState,
   currentSubmitted: BirthFormState | null,
 ): BirthFormState | null {
-  if (hasBirthplaceChanged(prevForm.birthplace, nextForm.birthplace)) {
-    return null;
-  }
+  const birthDetailsChanged =
+    prevForm.dateStr !== nextForm.dateStr ||
+    prevForm.timeStr !== nextForm.timeStr;
+
   if (
-    currentSubmitted !== null &&
-    hasBirthplaceChanged(currentSubmitted.birthplace, nextForm.birthplace)
+    hasBirthplaceChanged(prevForm.birthplace, nextForm.birthplace) ||
+    birthDetailsChanged
   ) {
     return null;
   }
+
+  if (
+    currentSubmitted !== null &&
+    (
+      hasBirthplaceChanged(currentSubmitted.birthplace, nextForm.birthplace) ||
+      currentSubmitted.dateStr !== nextForm.dateStr ||
+      currentSubmitted.timeStr !== nextForm.timeStr
+    )
+  ) {
+    return null;
+  }
+
   return currentSubmitted;
 }
 

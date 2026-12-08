@@ -49,6 +49,7 @@ import {
   daysInGregorianMonth,
   buildUtcDate,
   computeVimshottariDasha,
+  computeAntardashasForMahadasha,
   computeKundli,
   computeLivePanchang,
   computeAshtakoota,
@@ -801,6 +802,53 @@ test('Audit 7: Vimshottari Mahadasha spans exactly 120.0000 years with continuou
   const adSumTail = atTail.currentAntardashas.reduce((acc, a) => acc + a.years, 0);
   assert.ok(Math.abs(adSumTail - 3.75) < 1e-6, `Tail partial Antardasha sum: ${adSumTail}`);
 });
+
+test('Audit 7C: Every Mahadasha generates continuous, correctly clamped Antardashas', () => {
+  const birth = new Date(Date.UTC(1990, 5, 15, 6, 0, 0));
+  const result = computeVimshottariDasha(
+    birth,
+    45,
+    new Date(Date.UTC(2026, 0, 1)),
+  );
+
+  assert.equal(result.mahadashas.length, 10);
+
+  result.mahadashas.forEach((mahadasha, index) => {
+    const antardashas = computeAntardashasForMahadasha(
+      result.mahadashas,
+      index,
+      new Date(Date.UTC(2026, 0, 1)),
+    );
+
+    assert.ok(antardashas.length > 0, `Mahadasha ${index} has Antardashas`);
+
+    assert.equal(
+      antardashas[0].startDate.getTime(),
+      mahadasha.startDate.getTime(),
+    );
+
+    assert.equal(
+      antardashas[antardashas.length - 1].endDate.getTime(),
+      mahadasha.endDate.getTime(),
+    );
+
+    for (let i = 1; i < antardashas.length; i++) {
+      assert.equal(
+        antardashas[i].startDate.getTime(),
+        antardashas[i - 1].endDate.getTime(),
+        `Mahadasha ${index}, Antardasha ${i} is continuous`,
+      );
+    }
+
+    const totalYears = antardashas.reduce((sum, period) => sum + period.years, 0);
+
+    assert.ok(
+      Math.abs(totalYears - mahadasha.years) < 1e-6,
+      `Mahadasha ${index}: expected ${mahadasha.years}, got ${totalYears}`,
+    );
+  });
+});
+
 test('Audit 7B: Vimshottari returns no active Dasha outside the 120-year period', () => {
   const birth = new Date(Date.UTC(1990, 5, 15, 6, 0, 0));
 
@@ -1755,7 +1803,35 @@ test('Birthplace Regression 2: Any preset or custom birthplace change clears res
     'Mismatched UTC offset must fail assertion',
   );
 });
+test('Kundli Regression: Changing birth date or birth time clears stale results', () => {
+  const original = createDefaultBirthFormState({
+    dateStr: '1996-05-15',
+    timeStr: '08:30',
+    cityId: 'guwahati',
+  });
 
+  const changedDate = {
+    ...original,
+    dateStr: '1996-05-16',
+  };
+
+  assert.equal(
+    reconcileSubmittedFormOnChange(original, changedDate, original),
+    null,
+    'Changing birth date must clear previous Kundli results',
+  );
+
+  const changedTime = {
+    ...original,
+    timeStr: '09:30',
+  };
+
+  assert.equal(
+    reconcileSubmittedFormOnChange(original, changedTime, original),
+    null,
+    'Changing birth time must clear previous Kundli results',
+  );
+});
 test('Birthplace Regression 3: Kundli Matching clears stale pair results when either Partner A or Partner B changes birthplace', () => {
   const partnerA = createDefaultBirthFormState({
     dateStr: '1994-08-21',
@@ -2031,4 +2107,67 @@ test('Mangal Dosha: classical sign-house exception cancels Dosha', () => {
 
   assert.ok(result.cancellations.includes('classical_sign_exception'));
   assert.equal(result.severity, 'cancelled');
+});
+
+
+test('Panchang: Day and night Choghadiya sequences are correct for all seven weekdays', () => {
+  const expectedDay = [
+    ['udveg', 'char', 'labh', 'amrit', 'kaal', 'shubh', 'rog', 'udveg'],
+    ['amrit', 'kaal', 'shubh', 'rog', 'udveg', 'char', 'labh', 'amrit'],
+    ['rog', 'udveg', 'char', 'labh', 'amrit', 'kaal', 'shubh', 'rog'],
+    ['labh', 'amrit', 'kaal', 'shubh', 'rog', 'udveg', 'char', 'labh'],
+    ['shubh', 'rog', 'udveg', 'char', 'labh', 'amrit', 'kaal', 'shubh'],
+    ['char', 'labh', 'amrit', 'kaal', 'shubh', 'rog', 'udveg', 'char'],
+    ['kaal', 'shubh', 'rog', 'udveg', 'char', 'labh', 'amrit', 'kaal'],
+  ];
+
+  const expectedNight = [
+    ['shubh', 'amrit', 'char', 'rog', 'kaal', 'labh', 'udveg', 'shubh'],
+    ['char', 'rog', 'kaal', 'labh', 'udveg', 'shubh', 'amrit', 'char'],
+    ['kaal', 'labh', 'udveg', 'shubh', 'amrit', 'char', 'rog', 'kaal'],
+    ['udveg', 'shubh', 'amrit', 'char', 'rog', 'kaal', 'labh', 'udveg'],
+    ['amrit', 'char', 'rog', 'kaal', 'labh', 'udveg', 'shubh', 'amrit'],
+    ['rog', 'kaal', 'labh', 'udveg', 'shubh', 'amrit', 'char', 'rog'],
+    ['labh', 'udveg', 'shubh', 'amrit', 'char', 'rog', 'kaal', 'labh'],
+  ];
+
+  for (let weekday = 0; weekday < 7; weekday++) {
+    const result = computeLivePanchang(
+      2026, 12, 6 + weekday,
+      26.1445, 91.7362, 330,
+    );
+
+    assert.equal(result.weekdayIndex, weekday);
+    assert.deepEqual(result.dayChoghadiya.map(s => s.type), expectedDay[weekday]);
+    assert.deepEqual(result.nightChoghadiya.map(s => s.type), expectedNight[weekday]);
+  }
+});
+
+
+test('Panchang: Rahu Kaal, Yamaganda and Gulika use correct weekday slots', () => {
+  const expectedRahu = [7, 1, 6, 4, 5, 3, 2];
+  const expectedYamaganda = [4, 3, 2, 1, 0, 6, 5];
+  const expectedGulika = [6, 5, 4, 3, 2, 1, 0];
+
+  for (let weekday = 0; weekday < 7; weekday++) {
+    const result = computeLivePanchang(
+      2026, 12, 6 + weekday,
+      26.1445, 91.7362, 330,
+    );
+
+    assert.ok(result.sunrise && result.sunset);
+    const dayEighth = (result.sunset.getTime() - result.sunrise.getTime()) / 8;
+
+    const getSlot = (period: { start: Date; end: Date } | null) => {
+      assert.ok(period, 'Expected period to exist');
+      return Math.round(
+        (period.start.getTime() - result.sunrise!.getTime()) / dayEighth,
+      );
+    };
+
+    assert.equal(result.weekdayIndex, weekday);
+    assert.equal(getSlot(result.rahuKaal), expectedRahu[weekday]);
+    assert.equal(getSlot(result.yamaganda), expectedYamaganda[weekday]);
+    assert.equal(getSlot(result.gulikaKaal), expectedGulika[weekday]);
+  }
 });

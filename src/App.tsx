@@ -1,23 +1,30 @@
-import React from 'react';
+
+import React, { lazy, Suspense } from 'react';
 import { LanguageProvider } from './context/LanguageContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { HomePage } from './pages/HomePage';
-import { HoroscopePage } from './pages/HoroscopePage';
-import { PanchangPage } from './pages/PanchangPage';
-import { ToolsDirectoryPage } from './pages/ToolsDirectoryPage';
-import { BlogPage } from './pages/BlogPage';
-import {
-  FreeKundliPage,
-  KundliMatchingPage,
-  NumerologyPage,
-  SadeSatiPage,
-  MangalDoshaPage,
-  NakshatraFinderPage,
-  MuhuratFinderPage,
-} from './pages/FeaturePages';
-import { AboutPage, ContactPage, LegalPolicyPage } from './pages/InfoPages';
+
+const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
+const HoroscopePage = lazy(() => import('./pages/HoroscopePage').then(m => ({ default: m.HoroscopePage })));
+const PanchangPage = lazy(() => import('./pages/PanchangPage').then(m => ({ default: m.PanchangPage })));
+const ToolsDirectoryPage = lazy(() => import('./pages/ToolsDirectoryPage').then(m => ({ default: m.ToolsDirectoryPage })));
+const BlogPage = lazy(() => import('./pages/BlogPage').then(m => ({ default: m.BlogPage })));
+
+
+const FreeKundliPage = lazy(() => import('./pages/FeaturePages').then(m => ({ default: m.FreeKundliPage })));
+const KundliMatchingPage = lazy(() => import('./pages/FeaturePages').then(m => ({ default: m.KundliMatchingPage })));
+const NumerologyPage = lazy(() => import('./pages/FeaturePages').then(m => ({ default: m.NumerologyPage })));
+const SadeSatiPage = lazy(() => import('./pages/FeaturePages').then(m => ({ default: m.SadeSatiPage })));
+const MangalDoshaPage = lazy(() => import('./pages/FeaturePages').then(m => ({ default: m.MangalDoshaPage })));
+const NakshatraFinderPage = lazy(() => import('./pages/FeaturePages').then(m => ({ default: m.NakshatraFinderPage })));
+const MuhuratFinderPage = lazy(() => import('./pages/FeaturePages').then(m => ({ default: m.MuhuratFinderPage })));
+
+const AboutPage = lazy(() => import('./pages/InfoPages').then(m => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import('./pages/InfoPages').then(m => ({ default: m.ContactPage })));
+const LegalPolicyPage = lazy(() => import('./pages/InfoPages').then(m => ({ default: m.LegalPolicyPage })));
+
+
 
 function AppShell() {
   const { route } = useRouter();

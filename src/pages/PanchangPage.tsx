@@ -1,3 +1,4 @@
+import type { Language } from '../i18n/types';
 import React, { useState, useMemo } from 'react';
 import {
   Sunrise,
@@ -45,7 +46,25 @@ function todayIsoDate(): string {
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+function formatPanchangEndTime(
+  utcDate: Date,
+  utcOffsetMinutes: number,
+  language: Language,
+  selectedDate: string,
+): string {
+  const time = formatLocalTime(utcDate, utcOffsetMinutes, language);
+  const localDate = new Date(utcDate.getTime() + utcOffsetMinutes * 60_000);
 
+  const endDate = [
+    localDate.getUTCFullYear(),
+    String(localDate.getUTCMonth() + 1).padStart(2, '0'),
+    String(localDate.getUTCDate()).padStart(2, '0'),
+  ].join('-');
+
+  return endDate === selectedDate
+    ? time
+    : `${time} (${localizeDigits(endDate, language)})`;
+}
 const LABELS = {
   en: {
     moonRashi: 'Chandra Rashi',
@@ -194,27 +213,37 @@ export function PanchangPage() {
             isCaution: false,
           },
           {
-            key: 'tithi',
-            label: f.tithi.label,
-            value: getLocalizedTithiName(live.paksha, live.tithiInPaksha, language),
-            sub: live.tithiEndTime
-              ? `${ui.endsAtLabel}: ${formatLocalTime(live.tithiEndTime, effectiveOffsetMinutes, language)}`
-              : `${lbl.moonRashi}: ${RASHI_NAMES[language][live.moonRashiIndex]}`,
-            isTime: false,
-            isCaution: false,
-          },
-          {
-            key: 'nakshatra',
-            label: f.nakshatra.label,
-            value: NAKSHATRA_NAMES[language][live.nakshatraIndex],
-            sub: `${lbl.pada} ${localizeDigits(live.nakshatraPada, language)}${
-              live.nakshatraEndTime
-                ? ` · ${ui.endsAtLabel}: ${formatLocalTime(live.nakshatraEndTime, effectiveOffsetMinutes, language)}`
-                : ''
-            }`,
-            isTime: false,
-            isCaution: false,
-          },
+  key: 'tithi',
+  label: f.tithi.label,
+  value: getLocalizedTithiName(live.paksha, live.tithiInPaksha, language),
+  sub: live.tithiEndTime
+    ? `${ui.endsAtLabel}: ${formatPanchangEndTime(
+        live.tithiEndTime,
+        effectiveOffsetMinutes,
+        language,
+        dateStr,
+      )}`
+    : `${lbl.moonRashi}: ${RASHI_NAMES[language][live.moonRashiIndex]}`,
+  isTime: false,
+  isCaution: false,
+},
+{
+  key: 'nakshatra',
+  label: f.nakshatra.label,
+  value: NAKSHATRA_NAMES[language][live.nakshatraIndex],
+  sub: `${lbl.pada} ${localizeDigits(live.nakshatraPada, language)}${
+    live.nakshatraEndTime
+      ? ` · ${ui.endsAtLabel}: ${formatPanchangEndTime(
+          live.nakshatraEndTime,
+          effectiveOffsetMinutes,
+          language,
+          dateStr,
+        )}`
+      : ''
+  }`,
+  isTime: false,
+  isCaution: false,
+},
           {
             key: 'yoga',
             label: f.yoga.label,

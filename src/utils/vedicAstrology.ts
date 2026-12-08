@@ -621,6 +621,54 @@ function isPlanetCombust(
 
 const GREGORIAN_YEAR_MS = 365.2425 * 86_400_000;
 
+export function computeAntardashasForMahadasha(
+  mahadashas: DashaPeriod[],
+  selectedIdx: number,
+  referenceDate: Date = new Date(),
+): DashaPeriod[] {
+  const selectedMahadasha = mahadashas[selectedIdx];
+  if (!selectedMahadasha) return [];
+
+  const mdIdx = VIMSHOTTARI_ORDER.findIndex(
+    (entry) => entry.lord === selectedMahadasha.lord,
+  );
+  if (mdIdx < 0) return [];
+
+  const fullMdYears = VIMSHOTTARI_ORDER[mdIdx].years;
+  const isTailBalance = selectedIdx === 9;
+  const refMs = referenceDate.getTime();
+
+  let adCursorMs = isTailBalance
+    ? selectedMahadasha.startDate.getTime()
+    : selectedMahadasha.endDate.getTime() - fullMdYears * GREGORIAN_YEAR_MS;
+
+  const mdStartMs = selectedMahadasha.startDate.getTime();
+  const mdEndMs = selectedMahadasha.endDate.getTime();
+  const antardashas: DashaPeriod[] = [];
+
+  for (let j = 0; j < 9; j++) {
+    const sub = VIMSHOTTARI_ORDER[(mdIdx + j) % 9];
+    const subYears = (fullMdYears * sub.years) / 120;
+    const adEndMs = adCursorMs + subYears * GREGORIAN_YEAR_MS;
+    const clampedStart = Math.max(adCursorMs, mdStartMs);
+    const clampedEnd = Math.min(adEndMs, mdEndMs);
+
+    if (clampedEnd > clampedStart + 1000) {
+      antardashas.push({
+        lord: sub.lord,
+        startDate: new Date(clampedStart),
+        endDate: new Date(clampedEnd),
+        years: (clampedEnd - clampedStart) / GREGORIAN_YEAR_MS,
+        isCurrent: refMs >= clampedStart && refMs < clampedEnd,
+      });
+    }
+
+    adCursorMs = adEndMs;
+  }
+
+  return antardashas;
+}
+
 export function computeVimshottariDasha(
   birthUtc: Date,
   moonSiderealLon: number,

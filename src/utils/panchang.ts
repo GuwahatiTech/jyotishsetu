@@ -453,7 +453,7 @@ export function formatLocalTime(
   const periodAs =
     h24 < 4
       ? 'নিশা'
-      : h24 < 11
+      : h24 < 12
         ? 'পুৱা'
         : h24 < 14
           ? 'দুপৰীয়া'
