@@ -22,6 +22,7 @@ import {
   getActiveNavKey,
 } from './routing';
 import { validateEmail, validateContactForm } from './validation';
+import { evaluateVedicYogas } from './yogas';
 import * as Astronomy from 'astronomy-engine';
 import {
   PANCHANG_CITIES,
@@ -449,10 +450,28 @@ test('Ashtakoota 36-Guna Matching, Mangal Dosha, Sade Sati, Nakshatra, Numerolog
   assert.equal(num.bhagyank, 9); // 1+9+9+6+0+5+1+5 = 36 -> 9
   assert.ok(num.namank !== null && num.namank >= 1 && num.namank <= 9);
 
-  const transits = computeCurrentTransits('mesha', new Date(Date.UTC(2026, 10, 24, 6, 0, 0)));
+   const transitDate = new Date(Date.UTC(2026, 10, 24, 6, 0, 0));
+  const transits = computeCurrentTransits('mesha', transitDate);
+
   assert.equal(transits.planets.length, 9);
+  assert.equal(new Set(transits.planets.map((planet) => planet.id)).size, 9);
+
+  for (const planet of transits.planets) {
+    assert.ok(planet.rashiIndex >= 0 && planet.rashiIndex <= 11);
+    assert.ok(planet.degreeInSign >= 0 && planet.degreeInSign < 30);
+    assert.equal(typeof planet.retrograde, 'boolean');
+    assert.equal(planet.houseFromSelected, planet.rashiIndex + 1);
+  }
+
+  assert.equal(transits.date.getTime(), transitDate.getTime());
+  assert.ok(transits.ayanamsha > 20 && transits.ayanamsha < 30);
   assert.ok(transits.weekMoonSigns.length >= 2);
   assert.ok(transits.monthSunSigns.length >= 1);
+
+  const repeatedTransits = computeCurrentTransits('mesha', transitDate);
+  assert.deepEqual(transits.planets, repeatedTransits.planets);
+  assert.deepEqual(transits.weekMoonSigns, repeatedTransits.weekMoonSigns);
+  assert.deepEqual(transits.monthSunSigns, repeatedTransits.monthSunSigns);
 });
 
 test('Assamese translations and Vedic labels maintain pure Assamese orthography without stray Bengali ra', () => {
@@ -2170,4 +2189,358 @@ test('Panchang: Rahu Kaal, Yamaganda and Gulika use correct weekday slots', () =
     assert.equal(getSlot(result.yamaganda), expectedYamaganda[weekday]);
     assert.equal(getSlot(result.gulikaKaal), expectedGulika[weekday]);
   }
+});
+test('Gajakesari Yoga is detected when Jupiter is in a Kendra from Moon', () => {
+  const kundli = {
+    ascendantRashiIndex: 2,
+    planets: [
+      {
+        id: 'moon',
+        rashiIndex: 0,
+        house: 1,
+        dignity: 'own',
+      },
+      {
+        id: 'jupiter',
+        rashiIndex: 3,
+        house: 4,
+        dignity: 'friendly',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id === 'gajakesari'),
+    'Expected Gajakesari Yoga to be detected',
+  );
+});
+test('Ruchaka Yoga is detected when Mars is strong in a Kendra', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'mars',
+        rashiIndex: 0,
+        house: 1,
+        dignity: 'own',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id === 'ruchaka'),
+    'Expected Ruchaka Yoga to be detected',
+  );
+});
+
+test('Bhadra Yoga is detected when Mercury is strong in a Kendra', () => {
+  const kundli = {
+    ascendantRashiIndex: 5,
+    planets: [
+      {
+        id: 'mercury',
+        rashiIndex: 2,
+        house: 1,
+        dignity: 'own',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id === 'bhadra'),
+    'Expected Bhadra Yoga to be detected',
+  );
+});
+test('Hamsa Yoga is detected when Jupiter is strong in a Kendra', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'jupiter',
+        rashiIndex: 8,
+        house: 4,
+        dignity: 'own',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id === 'hamsa'),
+    'Expected Hamsa Yoga to be detected',
+  );
+});
+test('Malavya Yoga is detected when Venus is strong in a Kendra', () => {
+  const kundli = {
+    ascendantRashiIndex: 1,
+    planets: [
+      {
+        id: 'venus',
+        rashiIndex: 1,
+        house: 1,
+        dignity: 'own',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id === 'malavya'),
+    'Expected Malavya Yoga to be detected',
+  );
+});
+test('Shasha Yoga is detected when Saturn is strong in a Kendra', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'saturn',
+        rashiIndex: 9,
+        house: 10,
+        dignity: 'own',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id === 'shasha'),
+    'Expected Shasha Yoga to be detected',
+  );
+});
+test('Dhana Yoga is detected when wealth and trinal lords occupy the same sign', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'venus',
+        rashiIndex: 2,
+        house: 3,
+        dignity: 'neutral',
+      },
+      {
+        id: 'sun',
+        rashiIndex: 2,
+        house: 3,
+        dignity: 'neutral',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id.startsWith('dhana-')),
+    'Expected Dhana Yoga to be detected',
+  );
+});
+test('Dhana Yoga is detected when wealth and trinal lords mutually aspect', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'venus',
+        rashiIndex: 0,
+        house: 1,
+        dignity: 'neutral',
+      },
+      {
+        id: 'sun',
+        rashiIndex: 6,
+        house: 7,
+        dignity: 'neutral',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id === 'dhana-sun-venus'),
+    'Expected Dhana Yoga through mutual planetary aspects',
+  );
+});
+test('Raja Yoga is detected when Kendra and Trikona lords occupy the same sign', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'saturn',
+        rashiIndex: 8,
+        house: 9,
+        dignity: 'neutral',
+      },
+      {
+        id: 'jupiter',
+        rashiIndex: 8,
+        house: 9,
+        dignity: 'own',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id.startsWith('raja-')),
+    'Expected Raja Yoga to be detected',
+  );
+});
+test('Raja Yoga is detected when Kendra and Trikona lords mutually aspect', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'saturn',
+        rashiIndex: 8,
+        house: 9,
+        dignity: 'neutral',
+      },
+      {
+        id: 'jupiter',
+        rashiIndex: 2,
+        house: 3,
+        dignity: 'neutral',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id === 'raja-jupiter-saturn'),
+    'Expected Raja Yoga through mutual planetary aspects',
+  );
+});
+
+test('Harsha Yoga is detected when the 6th lord occupies another Dusthana house', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'mercury',
+        rashiIndex: 7,
+        house: 8,
+        dignity: 'neutral',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id === 'vipareeta-6'),
+    'Expected Harsha Yoga to be detected',
+  );
+});
+test('Harsha Yoga is not detected when the 6th lord remains in the 6th house', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'mercury',
+        rashiIndex: 5,
+        house: 6,
+        dignity: 'own',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.equal(
+    yogas.some((yoga) => yoga.id === 'vipareeta-6'),
+    false,
+    'Harsha Yoga should not be detected in this test',
+  );
+});
+test('Sarala Yoga is detected when the 8th lord occupies another Dusthana house', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'mars',
+        rashiIndex: 11,
+        house: 12,
+        dignity: 'neutral',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id === 'vipareeta-8'),
+    'Expected Sarala Yoga to be detected',
+  );
+});
+test('Vimala Yoga is detected when the 12th lord occupies another Dusthana house', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'jupiter',
+        rashiIndex: 5,
+        house: 6,
+        dignity: 'neutral',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.ok(
+    yogas.some((yoga) => yoga.id === 'vipareeta-12'),
+    'Expected Vimala Yoga to be detected',
+  );
+});
+test('Sarala Yoga is not detected when the 8th lord remains in the 8th house', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'mars',
+        rashiIndex: 7,
+        house: 8,
+        dignity: 'own',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.equal(
+    yogas.some((yoga) => yoga.id === 'vipareeta-8'),
+    false,
+  );
+});
+
+test('Vimala Yoga is not detected when the 12th lord remains in the 12th house', () => {
+  const kundli = {
+    ascendantRashiIndex: 0,
+    planets: [
+      {
+        id: 'jupiter',
+        rashiIndex: 11,
+        house: 12,
+        dignity: 'own',
+      },
+    ],
+  } as any;
+
+  const yogas = evaluateVedicYogas(kundli);
+
+  assert.equal(
+    yogas.some((yoga) => yoga.id === 'vipareeta-12'),
+    false,
+  );
 });

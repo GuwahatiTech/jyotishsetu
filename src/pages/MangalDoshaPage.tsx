@@ -29,6 +29,9 @@ const COPY = {
     fromLagna: 'From Lagna (Ascendant)',
     fromMoon: 'From Chandra (Moon)',
     fromVenus: 'From Shukra (Venus)',
+    lagnaExplanation: 'Checks Mars placement from your Ascendant. This is the primary reference for traditional Mangal Dosha assessment.',
+moonExplanation: 'Checks Mars placement from your Moon sign. This provides a second traditional reference for emotional and domestic considerations.',
+venusExplanation: 'Checks Mars placement from your Venus sign. This provides an additional traditional reference used in relationship assessment.',
     doshaHousesNote: 'Classical Kuja Dosha houses: 1, 2, 4, 7, 8, 12',
     cancellationsTitle: 'Classical Parihara (Cancellation) Factors Detected',
     noCancellations:
@@ -46,6 +49,9 @@ const COPY = {
     fromLagna: 'लग्न से मंगल भाव',
     fromMoon: 'चंद्र से मंगल भाव',
     fromVenus: 'शुक्र से मंगल भाव',
+    lagnaExplanation: 'यह लग्न से मंगल की स्थिति की जाँच करता है। पारंपरिक मंगल दोष आकलन में यह मुख्य संदर्भ है।',
+moonExplanation: 'यह चंद्र राशि से मंगल की स्थिति की जाँच करता है। पारंपरिक रूप से इसे भावनात्मक और घरेलू जीवन के आकलन में दूसरा संदर्भ माना जाता है।',
+venusExplanation: 'यह शुक्र राशि से मंगल की स्थिति की जाँच करता है। संबंधों के आकलन में इसे एक अतिरिक्त पारंपरिक संदर्भ माना जाता है।',
     doshaHousesNote: 'शास्त्रीय मांगलिक भाव: 1, 2, 4, 7, 8, 12',
     cancellationsTitle: 'पाए गए शास्त्रीय परिहार (निरस्तीकरण) योग',
     noCancellations:
@@ -63,6 +69,9 @@ const COPY = {
     fromLagna: 'লগ্নৰ পৰা মংগল ভাৱ',
     fromMoon: 'চন্দ্ৰৰ পৰা মংগল ভাৱ',
     fromVenus: 'শুক্ৰৰ পৰা মংগল ভাৱ',
+    lagnaExplanation: 'ইয়াত লগ্নৰ পৰা মংগলৰ অৱস্থান পৰীক্ষা কৰা হয়। পৰম্পৰাগত মংগল দোষ বিশ্লেষণত ই মুখ্য ভিত্তি।',
+moonExplanation: 'ইয়াত চন্দ্ৰ ৰাশিৰ পৰা মংগলৰ অৱস্থান পৰীক্ষা কৰা হয়। আৱেগিক আৰু পাৰিবাৰিক দিশৰ বাবে ই দ্বিতীয় পৰম্পৰাগত ভিত্তি।',
+venusExplanation: 'ইয়াত শুক্ৰ ৰাশিৰ পৰা মংগলৰ অৱস্থান পৰীক্ষা কৰা হয়। সম্পৰ্কৰ বিশ্লেষণত ই অতিৰিক্ত পৰম্পৰাগত ভিত্তি।',
     doshaHousesNote: 'শাস্ত্ৰীয় মংগল দোষ ভাৱ: ১, ২, ৪, ৭, ৮, ১২',
     cancellationsTitle: 'ধৰা পৰা শাস্ত্ৰীয় পৰিহাৰ (খণ্ডন) যোগ',
     noCancellations:
@@ -120,18 +129,21 @@ export function MangalDoshaPage() {
     ? [
         {
           label: copy.fromLagna,
+          description: copy.lagnaExplanation,
           refSign: RASHI_NAMES[language][computed.kundli.ascendantRashiIndex],
           house: computed.result.fromLagnaHouse,
           hasDosha: computed.result.fromLagnaDosha,
         },
         {
           label: copy.fromMoon,
+          description: copy.moonExplanation,
           refSign: RASHI_NAMES[language][computed.kundli.moonRashiIndex],
           house: computed.result.fromMoonHouse,
           hasDosha: computed.result.fromMoonDosha,
         },
         {
           label: copy.fromVenus,
+          description: copy.venusExplanation,
           refSign:
             RASHI_NAMES[language][
               computed.kundli.planets.find((p) => p.id === 'venus')!.rashiIndex
@@ -256,6 +268,9 @@ export function MangalDoshaPage() {
                           {ui.houseShort} {localizeDigits(card.house, language)}
                         </p>
                         <p className="mt-1 text-xs text-[#542D24]">{card.refSign}</p>
+                        <p className="mt-2 text-xs leading-relaxed text-[#542D24]">
+  {card.description}
+</p>
                         <p
                           className={`mt-3 text-xs font-semibold ${
                             card.hasDosha ? 'text-[#9A3412]' : 'text-[#2B5A3C]'
