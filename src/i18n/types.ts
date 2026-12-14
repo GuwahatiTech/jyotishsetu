@@ -141,6 +141,88 @@ export interface TranslationDictionary {
     openMenu: string;
     closeMenu: string;
   };
+    vedicYogas: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    detectedTitle: string;
+    noYogaTitle: string;
+    noYogaDescription: string;
+    categoryTitle: string;
+    formationTitle: string;
+    formationEvidenceTitle: string;
+    planetsTitle: string;
+    housesTitle: string;
+    explanationTitle: string;
+    limitationsTitle: string;
+    disclaimer: string;
+    categories: {
+      prosperity: string;
+      authority: string;
+      strength: string;
+      transformation: string;
+    };
+    names: {
+      gajakesari: string;
+      ruchaka: string;
+      bhadra: string;
+      hamsa: string;
+      malavya: string;
+      shasha: string;
+      raja: string;
+      dhana: string;
+      harsha: string;
+      sarala: string;
+      vimala: string;
+    };
+            formations: {
+      panchMahapurush: string;
+      sameSign: string;
+      signExchange: string;
+      mutualAspect: string;
+      vipareeta: string;
+      gajakesari: string;
+    };
+    evidence: {
+      kendraPlacement: string;
+      ownSign: string;
+      exaltationSign: string;
+      kendraLord: string;
+      trikonaLord: string;
+      sameSign: string;
+      signExchange: string;
+      mutualAspect: string;
+      dusthanaLord: string;
+      dusthanaPlacement: string;
+      dhanaAssociation: string;
+      gajakesariPosition: string;
+    };
+    interpretations: {
+      gajakesari: string;
+      ruchaka: string;
+      bhadra: string;
+      hamsa: string;
+      malavya: string;
+      shasha: string;
+      raja: string;
+      dhana: string;
+      harsha: string;
+      sarala: string;
+      vimala: string;
+    };
+          planets: {
+        sun: string;
+        moon: string;
+        mars: string;
+        mercury: string;
+        jupiter: string;
+        venus: string;
+        saturn: string;
+        rahu: string;
+        ketu: string;
+      };
+    commonConsiderations: string[];
+  };
   hero: {
     kicker: string;
     headline: string;
@@ -194,6 +276,16 @@ export interface TranslationDictionary {
     luckyColorLabel: string;
     luckyNumberLabel: string;
     auspiciousTimeLabel: string;
+        gochar: {
+      title: string;
+      subtitle: string;
+      houseLabel: string;
+      interpretationLabel: string;
+      retrogradeLabel: string;
+      disclaimer: string;
+      planetThemes: Record<string, string>;
+houseThemes: Record<number, string>;
+    };
     signs: ZodiacSignData[];
   };
   whyChoose: {

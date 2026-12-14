@@ -26,9 +26,126 @@ import {
   formatDMS,
 } from '../utils/vedicAstrology';
 import type { PlanetPosition } from '../utils/vedicAstrology';
+import { evaluateVedicYogas } from '../utils/yogas';
+import type {
+  VedicYogaResult,
+  YogaEvidence,
+} from '../utils/yogas';
+type YogaNameKey =
+  | 'gajakesari'
+  | 'ruchaka'
+  | 'bhadra'
+  | 'hamsa'
+  | 'malavya'
+  | 'shasha'
+  | 'raja'
+  | 'dhana'
+  | 'harsha'
+  | 'sarala'
+  | 'vimala';
 
+type YogaFormationKey =
+  | 'panchMahapurush'
+  | 'sameSign'
+  | 'signExchange'
+  | 'mutualAspect'
+  | 'vipareeta'
+  | 'gajakesari';
+
+function getYogaNameKey(yoga: VedicYogaResult): YogaNameKey {
+  if (yoga.id.startsWith('vipareeta-')) {
+    const house = yoga.id.split('-')[1];
+
+    if (house === '6') return 'harsha';
+    if (house === '8') return 'sarala';
+    return 'vimala';
+  }
+
+  if (yoga.id.startsWith('raja-')) return 'raja';
+  if (yoga.id.startsWith('dhana-')) return 'dhana';
+
+  return yoga.id as YogaNameKey;
+}
+
+function getYogaFormationKey(
+  formationType: VedicYogaResult['formationType'],
+): YogaFormationKey {
+  const keys: Record<VedicYogaResult['formationType'], YogaFormationKey> = {
+    'panch-mahapurush': 'panchMahapurush',
+    'same-sign': 'sameSign',
+    'sign-exchange': 'signExchange',
+    'mutual-aspect': 'mutualAspect',
+    vipareeta: 'vipareeta',
+    gajakesari: 'gajakesari',
+  };
+
+  return keys[formationType];
+}
 export function KundliPage() {
   const { language, t } = useLanguage();
+    const yogaUi = t.vedicYogas;
+    const renderYogaEvidence = (evidence: YogaEvidence): string => {
+  const template = yogaUi.evidence[evidence.type];
+  const values: Record<string, string | number> = {};
+
+  switch (evidence.type) {
+    case 'kendraPlacement':
+    case 'kendraLord':
+    case 'trikonaLord':
+    case 'dusthanaLord':
+    case 'dusthanaPlacement':
+      values.planet = yogaUi.planets[evidence.planet];
+      values.house = evidence.house;
+      break;
+
+    case 'ownSign':
+    case 'exaltationSign':
+      values.planet = yogaUi.planets[evidence.planet];
+      break;
+
+    case 'sameSign':
+    case 'signExchange':
+    case 'mutualAspect':
+      break;
+
+    case 'dhanaAssociation':
+      values.wealthHouse = evidence.wealthHouse;
+      values.wealthPlanet = yogaUi.planets[evidence.wealthPlanet];
+      values.trinalHouse = evidence.trinalHouse;
+      values.trinalPlanet = yogaUi.planets[evidence.trinalPlanet];
+      break;
+
+    case 'gajakesariPosition': {
+      const positions = {
+        en: {
+          '1st': '1st',
+          '4th': '4th',
+          '7th': '7th',
+          '10th': '10th',
+        },
+        hi: {
+          '1st': 'पहली',
+          '4th': 'चौथी',
+          '7th': 'सातवीं',
+          '10th': 'दसवीं',
+        },
+        as: {
+          '1st': '১ম',
+          '4th': '৪ৰ্থ',
+          '7th': '৭ম',
+          '10th': '১০ম',
+        },
+      };
+
+      values.position = positions[language][evidence.position];
+      break;
+    }
+  }
+
+  return template.replace(/\{(\w+)\}/g, (_, key: string) =>
+    String(values[key] ?? ''),
+  );
+};
   const ui = CALC_UI[language];
   const bpUi = BIRTHPLACE_UI[language];
   const spec = t.comingSoonPages.kundli;
@@ -81,6 +198,10 @@ const [selectedMahadashaIdx, setSelectedMahadashaIdx] = useState<number | null>(
   const kundli = useMemo(
     () => (calcPayload ? computeKundli(calcPayload.input) : null),
     [calcPayload],
+  );
+    const vedicYogas = useMemo(
+    () => (kundli ? evaluateVedicYogas(kundli) : []),
+    [kundli],
   );
 useEffect(() => {
   setSelectedMahadashaIdx(null);
@@ -464,6 +585,120 @@ const getPlanetHouse = (p: PlanetPosition) => {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+                {/* Advanced Vedic Yogas */}
+        <div className="mt-8 rounded-lg bg-[#FDF9F2] border border-[#D8AD59]/40 overflow-hidden">
+          <div className="px-6 py-5 bg-[#351016] text-[#F8F0E3] border-b border-[#D8AD59]/30">
+            <p className="text-xs uppercase tracking-widest text-[#EBD08D]">
+              {yogaUi.kicker}
+            </p>
+            <h2 className="mt-1 font-display text-xl font-semibold">
+              {yogaUi.title}
+            </h2>
+            <p className="mt-2 text-sm text-[#F8F0E3]/80">
+              {yogaUi.subtitle}
+            </p>
+          </div>
+
+          <div className="p-5 sm:p-6">
+            <h3 className="font-semibold text-[#351016]">
+              {yogaUi.detectedTitle} ({vedicYogas.length})
+            </h3>
+
+            {vedicYogas.length === 0 ? (
+              <div className="mt-4 rounded-lg bg-[#EFE3CE]/60 p-5">
+                <h4 className="font-semibold text-[#351016]">
+                  {yogaUi.noYogaTitle}
+                </h4>
+                <p className="mt-2 text-sm text-[#542D24]">
+                  {yogaUi.noYogaDescription}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {vedicYogas.map((yoga) => (
+                  <article
+                    key={yoga.id}
+                    className="rounded-lg border border-[#D8AD59]/40 bg-white/70 p-5"
+                  >
+                    <h4 className="font-display text-lg font-semibold text-[#351016]">
+                      {yogaUi.names[getYogaNameKey(yoga)]}
+                    </h4>
+
+                    <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-[#8B5E24]">
+                      {yogaUi.categories[yoga.category]}
+                    </p>
+
+                    <div className="mt-4 space-y-3 text-sm">
+                      <div>
+                        <p className="font-semibold text-[#351016]">
+                          {yogaUi.formationTitle}
+                        </p>
+                        <p className="mt-1 text-[#542D24]">
+                          {yogaUi.formations[getYogaFormationKey(yoga.formationType)]}
+                        </p>
+                                            </div>
+
+                      <div>
+                        <p className="font-semibold text-[#351016]">
+                          {yogaUi.formationEvidenceTitle}
+                        </p>
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-[#542D24]">
+                          {yoga.evidence.map((item, index) => (
+                            <li key={`${yoga.id}-evidence-${index}`}>
+                              {renderYogaEvidence(item)}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div>
+                        <p className="font-semibold text-[#351016]">
+                          {yogaUi.planetsTitle}
+                        </p>
+                        <p className="mt-1 text-[#542D24]">
+                          {yoga.planets.map((planet) => yogaUi.planets[planet]).join(', ')}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="font-semibold text-[#351016]">
+                          {yogaUi.housesTitle}
+                        </p>
+                        <p className="mt-1 text-[#542D24]">
+                          {yoga.houses.join(', ')}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="font-semibold text-[#351016]">
+                          {yogaUi.explanationTitle}
+                        </p>
+                        <p className="mt-1 text-[#542D24]">
+                          {yogaUi.interpretations[getYogaNameKey(yoga)]}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-6 rounded-lg bg-[#EFE3CE]/60 p-5">
+              <h4 className="font-semibold text-[#351016]">
+                {yogaUi.limitationsTitle}
+              </h4>
+              <ul className="mt-2 list-disc pl-5 space-y-2 text-sm text-[#542D24]">
+                {yogaUi.commonConsiderations.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <p className="mt-5 text-xs leading-relaxed text-[#6B5142]">
+              {yogaUi.disclaimer}
+            </p>
           </div>
         </div>
           </>

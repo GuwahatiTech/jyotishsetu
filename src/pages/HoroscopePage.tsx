@@ -3,6 +3,7 @@ import { ArrowRight, Info, Sparkles, Orbit } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useRouter } from '../context/RouterContext';
 import type { ZodiacId } from '../i18n/types';
+import type { PlanetId } from '../utils/vedicAstrology';
 import { computeCurrentTransits, formatDegMin, formatDMS } from '../utils/vedicAstrology';
 import { formatPanchangDate, localizeDigits } from '../utils/panchang';
 import { CALC_UI, PLANET_NAMES, RASHI_NAMES } from '../i18n/vedicLabels';
@@ -83,6 +84,14 @@ export function HoroscopePage({ selectedSignId }: HoroscopePageProps) {
     t.horoscope.signs.find((s) => s.id === selectedSignId) ?? t.horoscope.signs[0];
 
   const transits = useMemo(() => computeCurrentTransits(activeSign.id), [activeSign.id]);
+  const gocharCopy = t.horoscope.gochar;
+
+const getGocharInterpretation = (planet: PlanetId, house: number) => {
+  const planetTheme = gocharCopy.planetThemes[planet];
+  const houseTheme = gocharCopy.houseThemes[house];
+
+  return `${planetTheme} ${houseTheme}`;
+};
   const todayFormatted = useMemo(() => formatPanchangDate(transits.date, language), [transits.date, language]);
 
   const saturnTransit = transits.planets.find((p) => p.id === 'saturn')!;
@@ -278,7 +287,49 @@ export function HoroscopePage({ selectedSignId }: HoroscopePageProps) {
               ))}
             </div>
           </div>
+          {/* Planet-by-Planet Gochar Interpretations */}
+          <section className="p-6 sm:p-8 bg-[#FDF9F2] border-b border-[#D8AD59]/30">
+            <div className="mb-5">
+              <h3 className="font-display text-xl font-semibold text-[#351016]">
+                {gocharCopy.title}
+              </h3>
+              <p className="mt-1 text-sm text-[#542D24]">
+                {gocharCopy.subtitle}
+              </p>
+            </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {transits.planets.map((pl) => (
+                <article
+                  key={pl.id}
+                  className="p-4 rounded-md bg-white border border-[#D8AD59]/35"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-semibold text-[#351016]">
+                      {PLANET_NAMES[language][pl.id]}
+                    </h4>
+                    <span className="text-xs font-medium px-2 py-1 rounded bg-[#351016] text-[#EBD08D]">
+                      {gocharCopy.houseLabel} {localizeDigits(pl.houseFromSelected, language)}
+                    </span>
+                  </div>
+
+                  <p className="mt-3 text-sm text-[#542D24] leading-relaxed">
+                    {getGocharInterpretation(pl.id, pl.houseFromSelected)}
+                  </p>
+
+                  {pl.retrograde && (
+                    <p className="mt-2 text-xs font-semibold text-[#8C5320]">
+                      {gocharCopy.retrogradeLabel}
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+
+            <p className="mt-5 text-xs text-[#765B45] leading-relaxed">
+              {gocharCopy.disclaimer}
+            </p>
+          </section>
           {/* Period-Specific Reading & Guidance */}
           <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 space-y-6">
