@@ -47,6 +47,7 @@ export const en: TranslationDictionary = {
     noYogaDescription: 'The current planetary placements do not meet the rules used by this analysis.',
     categoryTitle: 'Category',
     formationTitle: 'Formation',
+    formationEvidenceTitle: 'Formation Evidence',
     planetsTitle: 'Planets Involved',
     housesTitle: 'Houses Involved',
     explanationTitle: 'Interpretation',
@@ -72,13 +73,27 @@ export const en: TranslationDictionary = {
       vimala: 'Vimala Yoga',
     },
 
-    formations: {
+        formations: {
       panchMahapurush: 'A planet occupies a Kendra house from the Ascendant in its own or exaltation sign.',
       sameSign: 'The two planetary lords occupy the same sign.',
       signExchange: 'The two planetary lords exchange signs.',
       mutualAspect: 'The two planetary lords mutually aspect each other.',
       vipareeta: 'The lord of a challenging house occupies another challenging house.',
       gajakesari: 'Jupiter occupies a Kendra position from the Moon.',
+    },
+    evidence: {
+      kendraPlacement: '{planet} occupies house {house}, a Kendra from the Ascendant.',
+      ownSign: '{planet} is in its own sign.',
+      exaltationSign: '{planet} is in its exaltation sign.',
+      kendraLord: '{planet} rules Kendra house {house}.',
+      trikonaLord: '{planet} rules Trikona house {house}.',
+      sameSign: 'The two planetary lords occupy the same sign.',
+      signExchange: 'The two planetary lords exchange signs.',
+      mutualAspect: 'The two planetary lords mutually aspect each other.',
+      dusthanaLord: '{planet} rules house {house}.',
+      dusthanaPlacement: '{planet} occupies another Dusthana house, house {house}.',
+      dhanaAssociation: 'Lord of house {wealthHouse} ({wealthPlanet}) and lord of house {trinalHouse} ({trinalPlanet}) are associated.',
+      gajakesariPosition: 'Jupiter is in the {position} sign from the Moon.',
     },
     interpretations: {
       gajakesari: 'Traditionally associated with wisdom, learning, sound judgement and social respect.',

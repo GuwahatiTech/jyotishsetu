@@ -27,7 +27,10 @@ import {
 } from '../utils/vedicAstrology';
 import type { PlanetPosition } from '../utils/vedicAstrology';
 import { evaluateVedicYogas } from '../utils/yogas';
-import type { VedicYogaResult } from '../utils/yogas';
+import type {
+  VedicYogaResult,
+  YogaEvidence,
+} from '../utils/yogas';
 type YogaNameKey =
   | 'gajakesari'
   | 'ruchaka'
@@ -81,6 +84,68 @@ function getYogaFormationKey(
 export function KundliPage() {
   const { language, t } = useLanguage();
     const yogaUi = t.vedicYogas;
+    const renderYogaEvidence = (evidence: YogaEvidence): string => {
+  const template = yogaUi.evidence[evidence.type];
+  const values: Record<string, string | number> = {};
+
+  switch (evidence.type) {
+    case 'kendraPlacement':
+    case 'kendraLord':
+    case 'trikonaLord':
+    case 'dusthanaLord':
+    case 'dusthanaPlacement':
+      values.planet = yogaUi.planets[evidence.planet];
+      values.house = evidence.house;
+      break;
+
+    case 'ownSign':
+    case 'exaltationSign':
+      values.planet = yogaUi.planets[evidence.planet];
+      break;
+
+    case 'sameSign':
+    case 'signExchange':
+    case 'mutualAspect':
+      break;
+
+    case 'dhanaAssociation':
+      values.wealthHouse = evidence.wealthHouse;
+      values.wealthPlanet = yogaUi.planets[evidence.wealthPlanet];
+      values.trinalHouse = evidence.trinalHouse;
+      values.trinalPlanet = yogaUi.planets[evidence.trinalPlanet];
+      break;
+
+    case 'gajakesariPosition': {
+      const positions = {
+        en: {
+          '1st': '1st',
+          '4th': '4th',
+          '7th': '7th',
+          '10th': '10th',
+        },
+        hi: {
+          '1st': 'पहली',
+          '4th': 'चौथी',
+          '7th': 'सातवीं',
+          '10th': 'दसवीं',
+        },
+        as: {
+          '1st': '১ম',
+          '4th': '৪ৰ্থ',
+          '7th': '৭ম',
+          '10th': '১০ম',
+        },
+      };
+
+      values.position = positions[language][evidence.position];
+      break;
+    }
+  }
+
+  return template.replace(/\{(\w+)\}/g, (_, key: string) =>
+    String(values[key] ?? ''),
+  );
+};
   const ui = CALC_UI[language];
   const bpUi = BIRTHPLACE_UI[language];
   const spec = t.comingSoonPages.kundli;
@@ -573,6 +638,19 @@ const getPlanetHouse = (p: PlanetPosition) => {
                         <p className="mt-1 text-[#542D24]">
                           {yogaUi.formations[getYogaFormationKey(yoga.formationType)]}
                         </p>
+                                            </div>
+
+                      <div>
+                        <p className="font-semibold text-[#351016]">
+                          {yogaUi.formationEvidenceTitle}
+                        </p>
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-[#542D24]">
+                          {yoga.evidence.map((item, index) => (
+                            <li key={`${yoga.id}-evidence-${index}`}>
+                              {renderYogaEvidence(item)}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
 
                       <div>

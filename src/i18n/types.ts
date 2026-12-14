@@ -150,6 +150,7 @@ export interface TranslationDictionary {
     noYogaDescription: string;
     categoryTitle: string;
     formationTitle: string;
+    formationEvidenceTitle: string;
     planetsTitle: string;
     housesTitle: string;
     explanationTitle: string;
@@ -174,13 +175,27 @@ export interface TranslationDictionary {
       sarala: string;
       vimala: string;
     };
-        formations: {
+            formations: {
       panchMahapurush: string;
       sameSign: string;
       signExchange: string;
       mutualAspect: string;
       vipareeta: string;
       gajakesari: string;
+    };
+    evidence: {
+      kendraPlacement: string;
+      ownSign: string;
+      exaltationSign: string;
+      kendraLord: string;
+      trikonaLord: string;
+      sameSign: string;
+      signExchange: string;
+      mutualAspect: string;
+      dusthanaLord: string;
+      dusthanaPlacement: string;
+      dhanaAssociation: string;
+      gajakesariPosition: string;
     };
     interpretations: {
       gajakesari: string;

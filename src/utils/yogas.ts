@@ -11,15 +11,35 @@ export type YogaCategory =
   | 'authority'
   | 'strength'
   | 'transformation';
-
-  export type YogaFormationType =
+export type YogaFormationType =
   | 'panch-mahapurush'
   | 'same-sign'
   | 'sign-exchange'
   | 'mutual-aspect'
   | 'vipareeta'
   | 'gajakesari';
-
+export type YogaEvidence =
+  | { type: 'kendraPlacement'; planet: PlanetId; house: number }
+  | { type: 'ownSign'; planet: PlanetId }
+  | { type: 'exaltationSign'; planet: PlanetId }
+  | { type: 'kendraLord'; planet: PlanetId; house: number }
+  | { type: 'trikonaLord'; planet: PlanetId; house: number }
+  | { type: 'sameSign' }
+  | { type: 'signExchange' }
+  | { type: 'mutualAspect' }
+  | { type: 'dusthanaLord'; planet: PlanetId; house: number }
+  | { type: 'dusthanaPlacement'; planet: PlanetId; house: number }
+  | {
+      type: 'dhanaAssociation';
+      wealthHouse: number;
+      wealthPlanet: PlanetId;
+      trinalHouse: number;
+      trinalPlanet: PlanetId;
+    }
+  | {
+      type: 'gajakesariPosition';
+      position: '1st' | '4th' | '7th' | '10th';
+    };
 export interface VedicYogaResult {
   id: string;
   name: string;
@@ -28,6 +48,7 @@ export interface VedicYogaResult {
   planets: PlanetId[];
   houses: number[];
   formation: string[];
+  evidence: YogaEvidence[];
   explanation: string;
   limitations: string[];
 }
@@ -138,6 +159,17 @@ export function evaluateVedicYogas(
           `${getPlanetName(rule.planet)} occupies house ${planet.house}, a Kendra from the Ascendant.`,
           `${getPlanetName(rule.planet)} is in ${planet.dignity === 'own' ? 'its own sign' : 'its exaltation sign'}.`,
         ],
+        evidence: [
+  {
+    type: 'kendraPlacement',
+    planet: rule.planet,
+    house: planet.house,
+  },
+  {
+    type: planet.dignity === 'own' ? 'ownSign' : 'exaltationSign',
+    planet: rule.planet,
+  },
+],
         explanation:
           `Traditional Vedic astrology associates ${rule.name} with the positive qualities of ${getPlanetName(rule.planet)}.`,
         limitations: [
@@ -199,6 +231,25 @@ const mutualAspect = mutuallyAspect(kendraPlanet, trinalPlanet);
     ? 'The two lords exchange signs.'
     : 'The two lords mutually aspect each other.',
           ],
+          evidence: [
+  {
+    type: 'kendraLord',
+    planet: kendraLord,
+    house: kendraHouse,
+  },
+  {
+    type: 'trikonaLord',
+    planet: trinalLord,
+    house: trinalHouse,
+  },
+  {
+    type: sameSign
+      ? 'sameSign'
+      : signExchange
+        ? 'signExchange'
+        : 'mutualAspect',
+  },
+],
           explanation:
             'Traditional Vedic astrology associates this Raja Yoga formation with leadership, recognition, responsibility, and achievement.',
                     limitations: [
@@ -241,6 +292,18 @@ const mutualAspect = mutuallyAspect(kendraPlanet, trinalPlanet);
           `${getPlanetName(lord)} rules the ${sourceHouse}th house.`,
           `${getPlanetName(lord)} occupies another Dusthana house, the ${planet.house}th.`,
         ],
+        evidence: [
+  {
+    type: 'dusthanaLord',
+    planet: lord,
+    house: sourceHouse,
+  },
+  {
+    type: 'dusthanaPlacement',
+    planet: lord,
+    house: planet.house,
+  },
+],
         explanation:
           'Traditional Vedic astrology associates this formation with overcoming difficulties and gaining strength through challenging circumstances.',
         limitations: [
@@ -308,6 +371,22 @@ const mutualAspect = mutuallyAspect(kendraPlanet, trinalPlanet);
                 ? 'The two planetary lords exchange signs.'
                 : 'The two planetary lords mutually aspect each other.',
           ],
+          evidence: [
+  {
+    type: 'dhanaAssociation',
+    wealthHouse: wealth.house,
+    wealthPlanet: wealth.lord,
+    trinalHouse: trinal.house,
+    trinalPlanet: trinal.lord,
+  },
+  {
+    type: sameSign
+      ? 'sameSign'
+      : signExchange
+        ? 'signExchange'
+        : 'mutualAspect',
+  },
+],
           explanation:
             'Traditional Vedic astrology associates this Dhana Yoga formation with financial resources and material prosperity.',
           limitations: [
@@ -338,6 +417,18 @@ const mutualAspect = mutuallyAspect(kendraPlanet, trinalPlanet);
           `Jupiter is in the ${jupiterFromMoon === 1 ? '1st' : jupiterFromMoon === 4 ? '4th' : jupiterFromMoon === 7 ? '7th' : '10th'} sign from the Moon.`,
           'Jupiter occupies a Kendra position from the Moon.',
         ],
+        evidence: [
+  {
+    type: 'gajakesariPosition',
+    position: jupiterFromMoon === 1
+      ? '1st'
+      : jupiterFromMoon === 4
+        ? '4th'
+        : jupiterFromMoon === 7
+          ? '7th'
+          : '10th',
+  },
+],
         explanation:
           'Traditional Vedic astrology associates Gajakesari Yoga with wisdom, learning, good judgement, and social respect.',
         limitations: [
