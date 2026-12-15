@@ -379,6 +379,57 @@ test('Vedic ephemeris computes accurate Lahiri Ayanamsha, Kundli, D-9, and 120-y
   assert.equal(kundli.currentAntardashas.length, 9);
 });
 
+
+test('Birth chart regression: Guwahati, 28 January 1981, 05:05 IST', () => {
+  const kundli = computeKundli({
+    name: 'Regression Test',
+    dateStr: '1981-01-28',
+    timeStr: '05:05',
+    lat: 26.1445,
+    lon: 91.7362,
+    utcOffsetMinutes: 330,
+  });
+
+  const byId = Object.fromEntries(
+    kundli.planets.map((planet) => [planet.id, planet]),
+  );
+
+  // UTC conversion: 05:05 IST = 23:35 UTC on the previous day.
+  assert.equal(kundli.birthUtc.toISOString(), '1981-01-27T23:35:00.000Z');
+
+  // Lahiri sidereal Ascendant: Sagittarius 25°59'39".
+  assert.equal(kundli.ascendantRashiId, 'dhanu');
+  assert.ok(
+    Math.abs(kundli.ascendantDegree - 25.99423) < 0.002,
+    `Unexpected Ascendant degree: ${kundli.ascendantDegree}`,
+  );
+
+  // Moon: Libra 12°14', Swati Pada 2.
+  assert.ok(
+    Math.abs(byId.moon.siderealLon - 192.23457) < 0.002,
+    `Unexpected Moon longitude: ${byId.moon.siderealLon}`,
+  );
+  assert.equal(byId.moon.nakshatraIndex, 14);
+  assert.equal(byId.moon.pada, 2);
+
+  // Planetary longitude regression benchmarks.
+  const expectedLongitudes: Record<string, number> = {
+    sun: 284.37370,
+    mars: 298.52437,
+    mercury: 301.48135,
+    jupiter: 166.78434,
+    venus: 267.30727,
+    saturn: 166.11648,
+  };
+
+  for (const [planetId, expected] of Object.entries(expectedLongitudes)) {
+    assert.ok(
+      Math.abs(byId[planetId].siderealLon - expected) < 0.002,
+      `${planetId} longitude mismatch: ${byId[planetId].siderealLon}`,
+    );
+  }
+});
+
 test('Live Panchang computes distinct city-adjusted Sunrise/Sunset, valid Tithi/Nakshatra, and 16 Choghadiya slots', () => {
   const varanasi = getPanchangCityById('varanasi');
   const guwahati = getPanchangCityById('guwahati');
